@@ -59,39 +59,27 @@ struct CardView: View {
 
 @ViewBuilder
 func shapeView(for card: Card, size: CGSize) -> some View {
-    let shapeColor = colorForCard(card.color)
-    let symbolAspectRatio: CGFloat = 2.0
-    
     Group {
         switch card.shape {
         case .diamond:
-            applyShading(to: Diamond(), card: card, color: shapeColor)
-        case .rectangle:
-            applyShading(to: SquiggleShape(), card: card, color: shapeColor)
+            Diamond()
+                .applyShading(for: card)
+        case .squiggle:
+            SquiggleShape()
+                .applyShading(for: card)
         case .oval:
-            applyShading(to: Capsule(), card: card, color: shapeColor)
+            Capsule()
+                .applyShading(for: card)
         }
     }
-    .aspectRatio(symbolAspectRatio, contentMode: .fit)
-}
-
-@ViewBuilder
-func applyShading(to shape: some Shape, card: Card, color: Color) -> some View {
-    switch card.shading {
-    case .solid:
-        shape.fill(color)
-    case .striped:
-        shape.fill(color.opacity(0.3))
-    case .open:
-        shape.stroke(color, lineWidth: 2)
-    }
+    .aspectRatio(2.0, contentMode: .fit)
 }
 
 #Preview {
     CardView(
         card: Card(
             number: CardNumber.one,
-            shape: CardShape.rectangle,
+            shape: CardShape.squiggle,
             shading: CardShading.solid,
             color: CardColor.red
         ),
