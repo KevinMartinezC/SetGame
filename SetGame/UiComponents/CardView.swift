@@ -67,7 +67,7 @@ func shapeView(for card: Card, size: CGSize) -> some View {
         case .diamond:
             applyShading(to: Diamond(), card: card, color: shapeColor)
         case .rectangle:
-            applyShading(to: Rectangle(), card: card, color: shapeColor)
+            applyShading(to: SquiggleShape(), card: card, color: shapeColor)
         case .oval:
             applyShading(to: Capsule(), card: card, color: shapeColor)
         }
