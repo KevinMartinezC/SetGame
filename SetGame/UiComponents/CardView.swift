@@ -11,6 +11,7 @@ struct CardView: View {
     let card: Card
     let isSelected: Bool
     let selectionState: SelectionState
+    let namespace: Namespace.ID
 
     var body: some View {
         GeometryReader { geometry in
@@ -23,13 +24,44 @@ struct CardView: View {
                         lineWidth:
                             borderWidth(for: geometry.size)
                     )
-                
+
                 VStack(spacing: geometry.size.height * 0.05) {
-                    ForEach(0..<card.number.rawValue , id: \.self){ _ in
+                    ForEach(0..<card.number.rawValue, id: \.self) { _ in
                         shapeView(for: card, size: geometry.size)
                     }
-                }.padding(geometry.size.width * 0.05)
+                }
+                .padding(geometry.size.width * 0.05)
+                .scaleEffect(matchScale)
+                .opacity(mismatchOpacity)
+
             }
+        }
+        .animation(animationForState, value: selectionState)
+        .animation(animationForState, value: isSelected)
+    }
+
+    private var matchScale: CGFloat {
+        isSelected && selectionState == .matchingSet ? 1.1 : 1.0
+    }
+
+    private func borderWidth(for size: CGSize) -> CGFloat {
+        isSelected ? min(size.width, size.height) * 0.05 : 1
+    }
+
+    private var mismatchOpacity: Double {
+        isSelected && selectionState == .nonMatchingSet ? 0.5 : 1.0
+    }
+
+    private var animationForState: Animation {
+        switch selectionState {
+        case .matchingSet:
+            return .easeInOut(duration: 0.5).repeatCount(3, autoreverses: true)
+
+        case .nonMatchingSet:
+            return .easeInOut(duration: 0.15).repeatCount(5, autoreverses: true)
+
+        case .partial:
+            return .default
         }
     }
 
@@ -46,14 +78,6 @@ struct CardView: View {
         case .nonMatchingSet:
             return .red
         }
-    }
-
-    private func borderWidth(for size: CGSize) -> CGFloat {
-        if !isSelected {
-            return 1
-        }
-
-        return min(size.width, size.height) * 0.05
     }
 }
 
@@ -84,6 +108,7 @@ func shapeView(for card: Card, size: CGSize) -> some View {
             color: CardColor.red
         ),
         isSelected: false,
-        selectionState: .partial
+        selectionState: .partial,
+        namespace: Namespace().wrappedValue
     )
 }
