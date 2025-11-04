@@ -22,6 +22,10 @@ class SetGameViewModel: ObservableObject {
         }
     }
 
+    func dealThreeMore() {
+        game.dealThreeMore()
+    }
+
     func isSelected(_ card: Card) -> Bool {
         if let index = game.cardsInPlay.firstIndex(where: {
             $0.id == card.id
@@ -29,5 +33,9 @@ class SetGameViewModel: ObservableObject {
             return game.selectedIndices.contains(index)
         }
         return false
+    }
+
+    func shuffle() {
+        game.shuffle()
     }
 }

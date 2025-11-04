@@ -10,6 +10,7 @@ import SwiftUI
 struct SetGame {
     private(set) var deck: [Card]
     private(set) var cardsInPlay: [Card]
+    private(set) var discardedCards: [Card] = []
     private(set) var selectedIndices: [Int]
 
     init() {
@@ -30,6 +31,7 @@ struct SetGame {
 
         self.cardsInPlay = Array(deck.prefix(12))
         self.deck = Array(deck.dropFirst(12))
+        self.discardedCards = []
         self.selectedIndices = []
     }
 
@@ -38,9 +40,9 @@ struct SetGame {
         if selectedIndices.count == 3 {
             if isSelectedSet() {
                 if selectedIndices.contains(index) {
-                    replaceMatchedCards()
+                    discardMatchedCards()
                 } else {
-                    replaceMatchedCards()
+                    discardMatchedCards()
                     selectedIndices = [index]
                 }
             } else {
@@ -66,20 +68,32 @@ struct SetGame {
         }
     }
 
+    private mutating func discardMatchedCards() {
+        guard selectedIndices.count == 3 && isSelectedSet() else { return }
+        let sortedIndices = selectedIndices.sorted(by: >)
+        for index in sortedIndices {
+            discardedCards.append(cardsInPlay[index])
+            cardsInPlay.remove(at: index)
+        }
+        selectedIndices = []
+    }
+
     private mutating func replaceMatchedCards() {
         guard selectedIndices.count == 3 && isSelectedSet() else { return }
         let sortedIndices = selectedIndices.sorted(by: >)
-        if deck.isEmpty {
-            for index in sortedIndices {
+        for index in sortedIndices {
+            discardedCards.append(cardsInPlay[index])
+            if !deck.isEmpty {
+                cardsInPlay[index] = deck.removeFirst()
+            } else {
                 cardsInPlay.remove(at: index)
             }
-        } else {
-            for index in sortedIndices {
-                if !deck.isEmpty {
-                    cardsInPlay[index] = deck.removeFirst()
-                }
-            }
         }
+        selectedIndices = []
+    }
+
+    mutating func shuffle() {
+        cardsInPlay.shuffle()
         selectedIndices = []
     }
 
