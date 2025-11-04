@@ -20,7 +20,7 @@ struct CardView: View {
                     .fill(Color.white)
                 RoundedRectangle(cornerRadius: 10)
                     .stroke(
-                        borderColor,
+                        selectionState.borderColor,
                         lineWidth:
                             borderWidth(for: geometry.size)
                     )
@@ -36,8 +36,8 @@ struct CardView: View {
 
             }
         }
-        .animation(animationForState, value: selectionState)
-        .animation(animationForState, value: isSelected)
+        .animation(selectionState.animation, value: selectionState)
+        .animation(selectionState.animation, value: isSelected)
     }
 
     private var matchScale: CGFloat {
@@ -50,34 +50,6 @@ struct CardView: View {
 
     private var mismatchOpacity: Double {
         isSelected && selectionState == .nonMatchingSet ? 0.5 : 1.0
-    }
-
-    private var animationForState: Animation {
-        switch selectionState {
-        case .matchingSet:
-            return .easeInOut(duration: 0.5).repeatCount(3, autoreverses: true)
-
-        case .nonMatchingSet:
-            return .easeInOut(duration: 0.15).repeatCount(5, autoreverses: true)
-
-        case .partial:
-            return .default
-        }
-    }
-
-    private var borderColor: Color {
-        if !isSelected {
-            return .gray
-        }
-
-        switch selectionState {
-        case .partial:
-            return .blue
-        case .matchingSet:
-            return .green
-        case .nonMatchingSet:
-            return .red
-        }
     }
 }
 
